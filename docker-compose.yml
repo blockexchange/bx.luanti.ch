@@ -8,10 +8,10 @@ services:
   env_file:
    - blockexchange.env
   environment:
-   - WASM_PACK_CACHE_DIR=/data/wasm-packs
-   - GIT_MEDIA_CACHE_DIR=/data/git-media-cache
+   # wasm packs and git repositories, shared with the worker and the old container during a rollout (flock)
+   - CACHE_DIR=/var/cache/blockexchange
   volumes:
-   - "./data/wasm-packs:/data/wasm-packs"
+   - "./data/cache:/var/cache/blockexchange"
   deploy:
    replicas: 1
   healthcheck:
@@ -45,6 +45,10 @@ services:
    - blockexchange.env
   environment:
    - EXECUTE_JOBS=true
+   # the git media sync runs here
+   - CACHE_DIR=/var/cache/blockexchange
+  volumes:
+   - "./data/cache:/var/cache/blockexchange"
 
  # redirects the old domain to the new one
  blockexchange-redirect:

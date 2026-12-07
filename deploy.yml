@@ -20,6 +20,14 @@
         cmd: "docker compose pull"
         chdir: "{{ compose_directory }}"
   
+    # the cache moved from data/wasm-packs to data/cache (one time, same filesystem: running containers keep their mount)
+    - name: Move the wasm pack cache
+      shell:
+        cmd: "mkdir -p data/cache && mv data/wasm-packs data/cache/wasm-packs"
+        chdir: "{{ compose_directory }}"
+        removes: "{{ compose_directory }}/data/wasm-packs"
+        creates: "{{ compose_directory }}/data/cache/wasm-packs"
+
     - name: Rolling update of the web service (waits for healthy containers)
       shell:
         cmd: "docker rollout -f docker-compose.yml blockexchange"
